@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hotel Booking System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 30px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.box {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+input {
+    background: rgba(255,255,255,0.2);
+    color: white;
+}
+
+button {
+    background: #00dfc4;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00bfa5;
+}
+
+.result {
+    margin-top: 10px;
+    background: rgba(0,0,0,0.3);
+    padding: 10px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Hotel Booking System</h1>
+
+<div class="container">
+
+<!-- CUSTOMER -->
+<div class="box">
+<h3>Add Customer</h3>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="phone" placeholder="Phone">
+
+<button onclick="addCustomer()">Add Customer</button>
+<button onclick="getCustomers()">Load Customers</button>
+
+<div id="customers" class="result"></div>
+</div>
+
+<!-- BOOKING -->
+<div class="box">
+<h3>Create Booking</h3>
+<input id="cid" placeholder="Customer ID">
+<input id="rid" placeholder="Room ID">
+<input id="cin" placeholder="Check-in (YYYY-MM-DD)">
+<input id="cout" placeholder="Check-out (YYYY-MM-DD)">
+
+<button onclick="addBooking()">Create Booking</button>
+<button onclick="getBookings()">Load All Bookings</button>
+
+<div id="bookings" class="result"></div>
+</div>
+
+<!-- SEARCH BY CUSTOMER -->
+<div class="box">
+<h3>Search Booking by Customer ID</h3>
+<input id="searchId" placeholder="Enter Customer ID">
+
+<button onclick="getByCustomer()">Search</button>
+
+<div id="searchResult" class="result"></div>
+</div>
+
+</div>
+
+<script>
+const API = "http://localhost:3000";
+
+// ADD CUSTOMER
+async function addCustomer() {
+    try {
+        await fetch(API + "/addCustomer", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: name.value,
+                email: email.value,
+                phone: phone.value
+            })
+        });
+
+        alert("Customer Added");
+        getCustomers();
+
+    } catch (err) {
+        alert("Error adding customer");
+        console.error(err);
+    }
+}
+
+// LOAD CUSTOMERS
+async function getCustomers() {
+    try {
+        let res = await fetch(API + "/customers");
+        let data = await res.json();
+
+        customers.innerHTML = data.map(c =>
+            `<p>ID: ${c.customer_id} | ${c.name}</p>`
+        ).join("");
+
+    } catch (err) {
+        customers.innerHTML = "Error loading customers";
+    }
+}
+
+// ADD BOOKING
+async function addBooking() {
+    try {
+        await fetch(API + "/addBooking", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                customer_id: cid.value,
+                room_id: rid.value,
+                check_in: cin.value,
+                check_out: cout.value
+            })
+        });
+
+        alert("Booking Created");
+        getBookings();
+
+    } catch (err) {
+        alert("Error creating booking");
+    }
+}
+
+// LOAD BOOKINGS
+async function getBookings() {
+    try {
+        let res = await fetch(API + "/bookings");
+        let data = await res.json();
+
+        bookings.innerHTML = data.map(b =>
+            `<p>${b.name} → ${b.room_type} (${b.check_in})</p>`
+        ).join("");
+
+    } catch (err) {
+        bookings.innerHTML = "Error loading bookings";
+    }
+}
+
+// 🔥 SEARCH BY CUSTOMER ID
+async function getByCustomer() {
+    try {
+        let id = searchId.value;
+
+        let res = await fetch(API + "/booking/" + id);
+        let data = await res.json();
+
+        searchResult.innerHTML = data.map(b =>
+            `<p>${b.name} → ${b.room_type}</p>`
+        ).join("");
+
+    } catch (err) {
+        searchResult.innerHTML = "Error fetching data";
+    }
+}
+</script>
+
+</body>
+</html>
